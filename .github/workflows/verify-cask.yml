@@ -1,0 +1,42 @@
+name: Verify cask
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 14 * * 1"   # Mondays: catches a re-uploaded release asset
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cask:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cask syntax
+        run: ruby -c Casks/filaxy-pdf-converter.rb
+
+      - name: Release DMGs match the sha256 in the cask
+        run: |
+          set -euo pipefail
+          cask=Casks/filaxy-pdf-converter.rb
+          version=$(sed -n 's/^ *version "\(.*\)"/\1/p' "$cask")
+          tag=$(sed -n 's#.*releases/download/\(v[0-9.]*\)/.*#\1#p' "$cask" | head -1)
+          base="https://github.com/othmarodev/filaxy-pdf-converter/releases/download/${tag}"
+          fail=0
+          for arch in arm64 x86_64; do
+            url="$base/Filaxy-PDF-Converter-${version}-${arch}.dmg"
+            curl -fsSL -o "$arch.dmg" "$url"
+            actual=$(shasum -a 256 "$arch.dmg" | cut -d' ' -f1)
+            if grep -q "$actual" "$cask"; then
+              echo "ok   $arch $actual"
+            else
+              echo "FAIL $arch: the DMG hashes to $actual, which is not in the cask"
+              fail=1
+            fi
+          done
+          exit $fail
