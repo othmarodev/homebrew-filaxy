@@ -2,8 +2,8 @@ cask "filaxy-pdf-converter" do
   arch arm: "arm64", intel: "x86_64"
 
   version "1.0"
-  sha256 arm:   "b963137aa3e5f9dcfe5b1922f1fad8a60fee95733099c361a07cd14c0a3291a1",
-         intel: "9a2ca6b3cf5e872775aba95a97b60b5cd198ccb7adfde618539046229988c059"
+  sha256 arm:   "c8370d72e922a87d6f6881ba32556a481600ee0098d8b3e6811ab30dfd288470",
+         intel: "815a82645310de68c6b836476c7ee9263ef4076c8b4c743a97f1a9065f1762c1"
 
   url "https://github.com/othmarodev/filaxy-pdf-converter/releases/download/v1.0.0/Filaxy-PDF-Converter-#{version}-#{arch}.dmg"
   name "Filaxy PDF Converter"
