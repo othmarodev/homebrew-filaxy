@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   cask:
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -31,7 +31,7 @@ jobs:
           for arch in arm64 x86_64; do
             url="$base/Filaxy-PDF-Converter-${version}-${arch}.dmg"
             curl -fsSL -o "$arch.dmg" "$url"
-            actual=$(shasum -a 256 "$arch.dmg" | cut -d' ' -f1)
+            actual=$(sha256sum "$arch.dmg" | cut -d' ' -f1)
             if grep -q "$actual" "$cask"; then
               echo "ok   $arch $actual"
             else
